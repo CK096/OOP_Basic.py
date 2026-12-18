@@ -1,4 +1,5 @@
-# Python OOP — Instance Methods vs Class Methods
+# Python OOP — Lesson 3
+# Instance Methods vs Class Methods
 
 ## 1. Instance Method（实例方法）
 
@@ -98,12 +99,173 @@ XYZ School
 
 记忆方法：
 
-- `self` = 自己的 Object
-- `cls` = 自己的 Class
+- `self` = 当前 Object
+- `cls` = 当前 Class
 
 ---
 
-## 4. Alternative Constructor（替代构造方法）
+## 4. Class Attribute 的访问方式
+
+Class Attribute 可以通过三种方式访问。
+
+### A. 使用 Class Name
+
+```python
+class Player:
+    game = "Minecraft"
+
+print(Player.game)
+```
+
+Output:
+
+```text
+Minecraft
+```
+
+`Player.game` 代表直接访问 Player Class 的 Class Attribute。
+
+### B. 使用 cls
+
+```python
+class Player:
+
+    game = "Minecraft"
+
+    @classmethod
+    def change_game(cls, new_game):
+        cls.game = new_game
+
+
+Player.change_game("Roblox")
+
+print(Player.game)
+```
+
+Output:
+
+```text
+Roblox
+```
+
+`cls` 代表当前 Class。
+
+在 Class Method 中，推荐使用 `cls.attribute` 访问或修改 Class Attribute。
+
+### C. 使用 self
+
+```python
+class Player:
+
+    game = "Minecraft"
+
+    def show_game(self):
+        print(self.game)
+
+
+player1 = Player()
+player1.show_game()
+```
+
+Output:
+
+```text
+Minecraft
+```
+
+`self.game` 会先寻找 Object 自己的 Instance Attribute。
+
+如果找不到，才会寻找 Class Attribute。
+
+### 三种方式比较
+
+| 写法 | 意义 |
+|---|---|
+| `Player.game` | 直接访问 Player Class 的属性 |
+| `cls.game` | 通过当前 Class 访问属性 |
+| `self.game` | 先找当前 Object，再找 Class Attribute |
+
+---
+
+## 5. 在 __init__() 中使用 Class Attribute
+
+当我们在 `__init__()` 或 Instance Method 中，需要明确访问 Class Attribute 时，可以使用 `ClassName.attribute`。
+
+### Example
+
+```python
+class Player:
+
+    game = "Minecraft"
+    total_player = 0
+
+    def __init__(self, name, level):
+        self.name = name
+        self.level = level
+
+        Player.total_player += 1
+
+    def show_info(self):
+        print(f"Game: {Player.game}")
+
+
+player1 = Player("Alex", 10)
+player2 = Player("John", 20)
+
+player1.show_info()
+
+print(Player.total_player)
+```
+
+Output:
+
+```text
+Game: Minecraft
+2
+```
+
+### 解释
+
+```python
+Player.total_player += 1
+```
+
+访问 Player Class 的 `total_player`，并将它增加 1。
+
+每创建一个 Object，`__init__()` 就会执行一次，因此玩家数量会增加。
+
+```python
+Player.game
+```
+
+读取 Player Class 的 `game`。
+
+### 为什么不能直接写变量名称？
+
+```python
+total_player += 1
+```
+
+Python 不会因为代码位于 Player Class 内，就自动把 `total_player` 当成 Class Attribute。
+
+在这里应该明确写：
+
+```python
+Player.total_player += 1
+```
+
+**记忆重点：**
+
+需要明确访问 Class Attribute 时，可以使用：
+
+- `ClassName.attribute`
+- `cls.attribute`
+
+不要把 Class Attribute 当成普通局部变量直接使用。
+
+---
+
+## 6. Alternative Constructor（替代构造方法）
 
 Class Method 还有一个常见用途，就是创建 Object。
 
@@ -165,7 +327,7 @@ return Student(name, int(age))
 
 ---
 
-## 5. Instance Method vs Class Method
+## 7. Instance Method vs Class Method
 
 | 比较 | Instance Method | Class Method |
 |---|---|---|
@@ -178,53 +340,47 @@ return Student(name, int(age))
 
 ---
 
-## 6. 重要注意事项
+## 8. Attribute Shadowing（属性遮蔽）
 
-### Instance Attribute 和 Class Attribute
+当 Object 建立了一个与 Class Attribute 同名的 Instance Attribute，就会遮蔽 Class Attribute。
+
+### Example
 
 ```python
-class Employee:
+class Player:
 
-    company = "Google"
-
-    def __init__(self, name):
-        self.name = name
+    game = "Minecraft"
 
 
-emp1 = Employee("Alex")
-emp2 = Employee("Mary")
+player1 = Player()
+player2 = Player()
 
-Employee.company = "Microsoft"
+player1.game = "Roblox"
 
-print(emp1.company)
-print(emp2.company)
+print(player1.game)
+print(player2.game)
+print(Player.game)
 ```
 
 Output:
 
 ```text
-Microsoft
-Microsoft
+Roblox
+Minecraft
+Minecraft
 ```
 
-但是：
+原因：
 
 ```python
-emp1.company = "Apple"
+player1.game = "Roblox"
 ```
 
-这会为 emp1 创建自己的 Instance Attribute，遮蔽 Class Attribute。
-
-因此：
-
-```python
-print(emp1.company)  # Apple
-print(emp2.company)  # Microsoft
-```
+这会为 player1 创建自己的 Instance Attribute，不会修改 Class Attribute。
 
 ---
 
-## 7. 本课重点总结
+## 9. 本课重点总结
 
 1. Instance Method 使用 `self`，主要操作 Object。
 2. Class Method 使用 `cls`，主要操作 Class。
@@ -232,5 +388,9 @@ print(emp2.company)  # Microsoft
 4. Class Method 可以修改 Class Attributes。
 5. Class Method 可以作为 Alternative Constructor。
 6. `cls()` 可以创建当前 Class 的 Object。
+7. `ClassName.attribute` 可以明确访问 Class Attribute。
+8. `self.attribute` 会先寻找 Instance Attribute，再寻找 Class Attribute。
+9. `cls.attribute` 用于在 Class Method 中访问当前 Class 的属性。
+10. Attribute Shadowing 会让 Instance Attribute 遮蔽同名 Class Attribute。
 
 **下一课：Static Method（静态方法）**
