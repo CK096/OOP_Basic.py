@@ -1,161 +1,201 @@
-# ============================================================
-# OOP - Encapsulation（封装）
-# ============================================================
+# Python OOP — Lesson 5: Encapsulation（封装）
 
-# Encapsulation = 封装
-#
-# 简单来说：
-# 把 Object 内部的重要资料保护起来，
-# 不让外部随便修改，而是通过 Method 控制资料的修改。
-#
-#
-# 普通情况：
-#
-# product1.price = -500
-#
-# 外部可以直接修改 Attribute。
-#
-# Encapsulation：
-#
-# self.__price
-#
-# 让重要的 Attribute 放在 Class 内部，
-# 再通过 Method 来控制修改。
+## 1. 什么是 Encapsulation？
 
+Encapsulation（封装）是 OOP 的四大核心概念之一。
 
-# ============================================================
-# 1. 普通 Attribute
-# ============================================================
+主要目的是：
 
+- 保护 Object 内部的重要资料。
+- 控制外部如何读取资料。
+- 控制外部如何修改资料。
+- 避免不合理的数据修改。
+- 提高代码的安全性和可维护性。
+
+例如，普通情况下：
+
+```python
+product1.price = -500
+```
+
+外部可以直接修改价格，甚至输入不合理的数值。
+
+使用 Encapsulation，可以把重要资料放在 Class 内部，再通过 Method 或 Property 控制访问和修改。
+
+---
+
+## 2. Public、Protected 和 Private Attributes
+
+Python 有三种常见的 Attribute 命名方式。
+
+### 2.1 Public Attribute（公开属性）
+
+不使用下划线。
+
+```python
 class Product:
-    def __init__(self, name, price, stock):
+    def __init__(self, name, price):
         self.name = name
         self.price = price
-        self.stock = stock
 
 
-product1 = Product("Laptop", 3500, 10)
+product1 = Product("Laptop", 3500)
 
-# 外部可以直接修改
 product1.price = -500
+print(product1.price)  # -500
+```
 
-print(product1.price)
-# -500
+特点：
 
+- 可以从 Class 内部访问。
+- 可以从外部直接访问。
+- 可以直接修改。
 
-# ============================================================
-# 2. 使用 __ 保护 Attribute
-# ============================================================
+### 2.2 Protected Attribute（受保护属性）
 
+使用一个下划线 `_`。
+
+```python
 class Product:
-    def __init__(self, name, price, stock):
+    def __init__(self, name, price):
+        self.name = name
+        self._price = price
+
+
+product1 = Product("Laptop", 3500)
+
+print(product1._price)
+```
+
+特点：
+
+- 仍然可以从外部访问。
+- `_price` 是一种命名约定。
+- 提醒其他程序员：这个 Attribute 属于内部使用，不建议从外部随意修改。
+
+**注意：** 单下划线不会阻止外部访问。
+
+### 2.3 Private Attribute（私有属性）
+
+使用两个下划线 `__`。
+
+```python
+class Product:
+    def __init__(self, name, price):
         self.name = name
         self.__price = price
-        self.stock = stock
 
 
-# __price 前面有两个 _
-#
-# self.__price
-#
-# Python 会进行 Name Mangling（名称改写）
-#
-# __price
-#    ↓
-# _Product__price
-#
-# 所以 __price 和 price 是两个不同的 Attribute。
+product1 = Product("Laptop", 3500)
 
+# print(product1.__price)
+# AttributeError
+```
 
-# ============================================================
-# 3. 为什么要使用 __price？
-# ============================================================
+特点：
 
+- 使用双下划线开头。
+- 外部不能直接通过原本的属性名称访问。
+- Python 会执行 Name Mangling。
+
+### 2.4 Name Mangling（名称改写）
+
+Python 遇到双下划线开头、且不是双下划线结尾的属性名称时，会执行 Name Mangling。
+
+例如：
+
+```python
+self.__price
+```
+
+会被改写为类似：
+
+```python
+self._Product__price
+```
+
+因此，理论上仍然可以这样访问：
+
+```python
+print(product1._Product__price)
+```
+
+但正常情况下不应该这样做。
+
+**注意：** Private Attribute 并不是绝对无法访问。Name Mangling 主要用于避免意外访问和名称冲突。
+
+### 三种 Attribute 比较
+
+| 类型 | 写法 | 外部能否访问 | 主要用途 |
+|---|---|---|---|
+| Public | `price` | 可以 | 一般资料 |
+| Protected | `_price` | 可以 | 提醒内部使用 |
+| Private | `__price` | 不能直接通过原名称访问 | 保护内部资料 |
+
+---
+
+## 3. 为什么要使用 Private Attribute？
+
+我们可以通过 Method 控制资料的修改。
+
+```python
 class Product:
-    def __init__(self, name, price, stock):
+    def __init__(self, name, price):
         self.name = name
         self.__price = price
-        self.stock = stock
 
     def change_price(self, new_price):
-
         if new_price <= 0:
             print("Price must be greater than 0")
-
         else:
             self.__price = new_price
 
 
-product1 = Product("Laptop", 3500, 10)
+product1 = Product("Laptop", 3500)
 
 product1.change_price(-500)
 # Price must be greater than 0
 
 product1.change_price(4000)
-# Price 成功修改成 4000
 
+print(product1._Product__price)  # 4000
+```
 
-# ============================================================
-# 4. Encapsulation 的概念
-# ============================================================
+### Encapsulation 的运作方式
 
-# 不使用 Encapsulation：
-#
-# 外部
-#   ↓
-# 直接修改 Attribute
-#   ↓
-# self.price
-#
-#
-# 使用 Encapsulation：
-#
-# 外部
-#   ↓
-# Method
-#   ↓
-# 检查资料是否合法
-#   ↓
-# 修改 __price
+不使用 Encapsulation：
 
+```text
+外部
+  ↓
+直接修改 Attribute
+  ↓
+self.price
+```
 
-# ============================================================
-# 5. __price 不是绝对不能访问
-# ============================================================
+使用 Encapsulation：
 
-# Python 的 __price 并不是 100% Private。
-#
-# Python 会进行 Name Mangling：
-#
-# self.__price
-#      ↓
-# self._Product__price
-#
-#
-# 所以理论上可以：
+```text
+外部
+  ↓
+调用 Method
+  ↓
+检查资料是否合法
+  ↓
+修改 __price
+```
 
-product1._Product__price
+这样可以避免外部随意修改重要资料。
 
-# 但是正常情况下不应该这样做。
-#
-# 应该使用 Class 提供的 Method：
-#
-# product1.change_price(4000)
-#
-#
-# 所以 Python 的 Encapsulation 比较像：
-#
-# "这是内部资料，请通过规定的方法来操作。"
-#
-# 而不是：
-#
-# "绝对禁止外部访问。"
+---
 
+## 4. Attribute 可以后来才创建
 
-# ============================================================
-# 6. Attribute 可以后来才创建
-# ============================================================
+Python 不要求所有 Attribute 都必须在 `__init__()` 里面声明。
 
+`__init__()` 的作用是初始化 Object 创建时需要的属性，而不是规定 Object 以后只能拥有这些属性。
+
+```python
 class Product:
     def __init__(self, name, price, stock):
         self.name = name
@@ -165,208 +205,187 @@ class Product:
 
 product1 = Product("Laptop", 3500, 10)
 
-# 虽然 __init__ 没有 self.price
-# 但是 Python 仍然可以后来创建一个新的 Attribute。
-
 product1.price = -400
-
-print(product1.price)
-# -400
-
-
-# 这时候 Object 可以想象成：
-#
-# product1
-# ├── name = "Laptop"
-# ├── __price = 3500
-# ├── stock = 10
-# └── price = -400
-#
-#
-# 注意：
-#
-# __price != price
-#
-# 它们是两个不同的 Attribute。
-
-
-# ============================================================
-# 7. 为什么 product1.price 可以出现？
-# ============================================================
-
-# Python 不要求所有 Attribute 都必须在 __init__ 里面声明。
-#
-# __init__ 的作用是：
-#
-# "Object 创建的时候，初始化哪些 Attribute。"
-#
-# 而不是：
-#
-# "Object 以后只能拥有这些 Attribute。"
-#
-#
-# 例如：
-
 product1.color = "Black"
 product1.brand = "ASUS"
 
-# 即使 __init__ 没有：
-#
-# self.color
-# self.brand
-#
-# 也可以后来建立。
+print(product1.price)  # -400
+```
+
+此时 Object 可以想象成：
+
+```text
+product1
+├── name = "Laptop"
+├── __price = 3500
+├── stock = 10
+├── price = -400
+├── color = "Black"
+└── brand = "ASUS"
+```
+
+**注意：**
+
+- `__price` 和 `price` 是两个不同的 Attribute。
+- `product1.price = -400` 不会修改 `product1.__price`。
+- 新建同名的 `price` 并不会绕过或修改原本的 `__price`。
+
+---
+
+## 5. Getter（读取资料）
+
+Getter 用来读取 Private Attribute。
+
+通常使用 `return`，因为 `return` 可以把资料交给其他代码继续使用。
+
+```python
+class BankAccount:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    def get_balance(self):
+        return self.__balance
 
 
-# ============================================================
-# 8. display() 和 __str__()
-# ============================================================
+account1 = BankAccount(1000)
 
-class Product:
-    def __init__(self, name, price, stock):
-        self.name = name
-        self.__price = price
-        self.stock = stock
+balance = account1.get_balance()
 
-    def display(self):
-        print(f"Item : {self.name}\n"
-              f"Price : RM {self.__price:.2f}\n"
-              f"Stock : {self.stock}")
+print(balance)        # 1000
+print(balance + 500)  # 1500
+```
 
-    def __str__(self):
-        return (f"Item : {self.name}\n"
-                f"Price : RM {self.__price:.2f}\n"
-                f"Stock : {self.stock}")
+### print() 和 return 的区别
 
+| print() | return |
+|---|---|
+| 显示资料 | 返回资料 |
+| 不会直接把结果交给调用者 | 可以让其他代码继续使用 |
+| 主要用于显示 | 主要用于传递结果 |
 
-# __str__ 要使用 return
-# 因为 print(Object) 需要得到一个 String。
+---
 
+## 6. Setter（修改资料）
 
-product1 = Product("Laptop", 3500, 10)
+Setter 用来控制 Private Attribute 的修改。
 
-print(product1)
+```python
+class BankAccount:
+    def __init__(self, balance):
+        self.__balance = balance
 
-# Python 会自动调用：
-#
-# product1.__str__()
+    def get_balance(self):
+        return self.__balance
 
-
-# ============================================================
-# 9. Encapsulation + Method
-# ============================================================
-
-class Product:
-    def __init__(self, name, price, stock):
-        self.name = name
-        self.__price = price
-        self.stock = stock
-
-    def change_price(self, new_price):
-
-        if new_price <= 0:
-            print("Price must be greater than 0")
-
+    def set_balance(self, new_balance):
+        if new_balance >= 0:
+            self.__balance = new_balance
         else:
-            self.__price = new_price
-
-    def __str__(self):
-        return (f"Item : {self.name}\n"
-                f"Price : RM {self.__price:.2f}\n"
-                f"Stock : {self.stock}")
+            print("Invalid Balance")
 
 
-product1 = Product("Laptop", 3500, 10)
+account1 = BankAccount(1000)
 
-product1.change_price(-500)
-# Price must be greater than 0
+account1.set_balance(2000)
+print(account1.get_balance())  # 2000
 
-print(product1)
-# Price 仍然是 RM 3500.00
+account1.set_balance(-500)
+# Invalid Balance
 
-product1.change_price(4000)
+print(account1.get_balance())  # 2000
+```
 
-print(product1)
-# Price 变成 RM 4000.00
+因为 `-500` 不符合条件，所以原本的余额不会改变。
+
+---
+
+## 7. @property（属性装饰器）
+
+`@property` 可以让我们使用访问 Attribute 的方式调用 Getter。
+
+不使用 `@property`：
+
+```python
+account1.get_balance()
+```
+
+使用 `@property`：
+
+```python
+class BankAccount:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    @property
+    def balance(self):
+        return self.__balance
 
 
-# ============================================================
-# 10. Encapsulation + Inventory
-# ============================================================
+account1 = BankAccount(1000)
 
-class Product:
-    def __init__(self, name, price, stock):
-        self.name = name
-        self.__price = price
-        self.stock = stock
+print(account1.balance)  # 1000
+```
 
-    def change_price(self, new_price):
+不需要使用括号，Python 会自动调用 Getter。
 
-        if new_price <= 0:
-            print("Price must be greater than 0")
+运作过程：
+
+```text
+account1.balance
+       ↓
+调用 balance 的 Getter
+       ↓
+return self.__balance
+```
+
+---
+
+## 8. @property.setter（修改属性）
+
+`@property.setter` 可以让我们使用属性赋值的方式调用 Setter。
+
+```python
+class BankAccount:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    @property
+    def balance(self):
+        return self.__balance
+
+    @balance.setter
+    def balance(self, new_balance):
+        if new_balance >= 0:
+            self.__balance = new_balance
         else:
-            self.__price = new_price
-
-    def add_stock(self, amount):
-        self.stock += amount
-
-    def remove_stock(self, amount):
-
-        if amount > self.stock:
-            return False
-
-        else:
-            self.stock -= amount
-            return True
-
-    def sell(self, amount):
-
-        if self.remove_stock(amount):
-            print(f"Sold {amount} {self.name} Success")
-
-        else:
-            print("No Enough Stock")
-
-    def __str__(self):
-        return (f"Item : {self.name}\n"
-                f"Price : RM {self.__price:.2f}\n"
-                f"Stock : {self.stock}")
+            print("Invalid Balance")
 
 
-# ============================================================
-# 11. Encapsulation 最重要的概念
-# ============================================================
+account1 = BankAccount(1000)
 
-# 普通 Attribute：
-#
-# self.price
-# ↓
-# 外部可以直接修改
-#
-#
-# Encapsulation：
-#
-# self.__price
-# ↓
-# 内部资料
-# ↓
-# 通过 Method 控制修改
-#
-#
-# 例如：
-#
-# product1.change_price(4000)
-#
-# 而不是：
-#
-# product1.price = 4000
+print(account1.balance)  # 1000
 
+account1.balance = 2000
+print(account1.balance)  # 2000
 
-# ============================================================
-# 12. 一句话记忆
-# ============================================================
+account1.balance = -500
+# Invalid Balance
 
-# Encapsulation（封装）：
-#
-# 把重要资料放在 Class 内部，
-# 通过 Method 控制资料如何被访问和修改。
+print(account1.balance)  # 2000
+```
+
+### @property 和 @property.setter 的命名规则
+
+```python
+@property
+def score(self):
+    return self.__score
+
+@score.setter
+def score(self, new_score):
+    self.__score = new_score
+```
+
+重点：
+
+- `@property
